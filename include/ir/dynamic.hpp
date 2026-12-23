@@ -71,6 +71,26 @@ protected:
     std::string new_temp_name();   // unique base path inside work_dir_
 };
 
+// ---------------------------------------------------------------------------
+// PROVIDED (src/aux_main.cpp) — Auxiliary + main index, the baseline of
+// IIR §4.5, for comparison in the report. Read it as an example: it uses the
+// same helpers your LogarithmicIndex will need. One main index on disk. Every flush merges Z0 into the main index, which
+// costs O(T^2 / n) postings written over the whole collection.
+class AuxMainIndex : public DynamicIndex {
+public:
+    using DynamicIndex::DynamicIndex;
+    ~AuxMainIndex() override;
+    PostingsList lookup(const std::string& term) const override;
+    void finalize(const std::string& out_base) override;
+    std::size_t disk_indexes() const override;
+
+protected:
+    void flush() override;
+
+private:
+    std::string main_;        // base path of the main index ("" if none yet)
+};
+
 // PROVIDED helpers (src/dynamic_base.cpp).
 // Sorted union of two lists.
 PostingsList union_postings(const PostingsList& a, const PostingsList& b);
