@@ -21,7 +21,7 @@ add_library(irindex
   src/logarithmic.cpp)
 target_include_directories(irindex PUBLIC include)
 
-foreach(tool lookup verify gen_corpus)
+foreach(tool build_dynamic lookup verify gen_corpus)
   add_executable(${tool} tools/${tool}.cpp)
   target_link_libraries(${tool} PRIVATE irindex)
 endforeach()
