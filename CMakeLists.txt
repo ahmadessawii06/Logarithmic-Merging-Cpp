@@ -13,5 +13,6 @@ else()
 endif()
 
 add_library(irindex
-  src/index_io.cpp)
+  src/index_io.cpp
+  src/memory_index.cpp)
 target_include_directories(irindex PUBLIC include)
