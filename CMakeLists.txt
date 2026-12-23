@@ -15,5 +15,6 @@ endif()
 add_library(irindex
   src/index_io.cpp
   src/memory_index.cpp
+  src/dynamic_base.cpp
   src/merge.cpp)
 target_include_directories(irindex PUBLIC include)
