@@ -25,3 +25,7 @@ foreach(tool build_dynamic lookup verify gen_corpus)
   add_executable(${tool} tools/${tool}.cpp)
   target_link_libraries(${tool} PRIVATE irindex)
 endforeach()
+
+enable_testing()
+add_executable(test_main tests/test_main.cpp)
+target_link_libraries(test_main PRIVATE irindex)
