@@ -20,3 +20,8 @@ add_library(irindex
   src/aux_main.cpp
   src/logarithmic.cpp)
 target_include_directories(irindex PUBLIC include)
+
+foreach(tool gen_corpus)
+  add_executable(${tool} tools/${tool}.cpp)
+  target_link_libraries(${tool} PRIVATE irindex)
+endforeach()
