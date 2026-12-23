@@ -91,6 +91,35 @@ private:
     std::string main_;        // base path of the main index ("" if none yet)
 };
 
+// ---------------------------------------------------------------------------
+// src/logarithmic.cpp — Logarithmic merging (IIR Figure 4.7,
+// LMERGEADDTOKEN).
+// Keeps indexes I0, I1, I2, ... on disk where Ii holds 2^i * n postings at
+// most. A flush behaves like incrementing a binary counter:
+//     Z = Z0 written to disk
+//     for i = 0, 1, 2, ...
+//         if Ii exists:  Z = merge(Ii, Z); delete Ii      (carry)
+//         else:          Ii = Z; stop
+// Total cost O(T log(T/n)) postings written; a lookup must consult Z0 and
+// every existing Ii and combine the results.
+class LogarithmicIndex : public DynamicIndex {
+public:
+    using DynamicIndex::DynamicIndex;
+    ~LogarithmicIndex() override;
+    PostingsList lookup(const std::string& term) const override;
+    void finalize(const std::string& out_base) override;
+    std::size_t disk_indexes() const override;
+
+    // Bit i is 1 iff generation Ii currently exists (for tests and the report).
+    std::uint64_t generation_mask() const;
+
+protected:
+    void flush() override;
+
+private:
+    std::vector<std::string> gen_;   // gen_[i] = base path of Ii, or "" if absent
+};
+
 // PROVIDED helpers (src/dynamic_base.cpp).
 // Sorted union of two lists.
 PostingsList union_postings(const PostingsList& a, const PostingsList& b);

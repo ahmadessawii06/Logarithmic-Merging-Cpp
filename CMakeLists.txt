@@ -17,5 +17,6 @@ add_library(irindex
   src/memory_index.cpp
   src/dynamic_base.cpp
   src/merge.cpp
-  src/aux_main.cpp)
+  src/aux_main.cpp
+  src/logarithmic.cpp)
 target_include_directories(irindex PUBLIC include)
