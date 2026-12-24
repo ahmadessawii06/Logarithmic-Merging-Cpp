@@ -138,10 +138,8 @@ logarithmic-merging-cpp/
 
 | | |
 | --- | --- |
-| 🧠 **My work** | The `LogarithmicIndex` class, the experiments and analysis, the charts, the parallel test setup and CI |
-| 🎓 **Starter code** | Index format, k-way merge, baseline index, command-line tools and tests, from an Information Retrieval course: [`assignment/`](assignment) |
-| 📘 **Reference** | Manning, Raghavan and Schütze, [*Introduction to Information Retrieval*](https://nlp.stanford.edu/IR-book/), §4.5 and §5.3.1 |
+| 🧠&nbsp;**My&nbsp;work** | `LogarithmicIndex`, experiments, analysis, charts and CI |
+| 🎓&nbsp;**Starter&nbsp;code** | Index format, k-way merge, baseline, tools and tests: [`assignment/`](assignment) |
+| 📘&nbsp;**Reference** | Manning et al., [*Introduction to Information Retrieval*](https://nlp.stanford.edu/IR-book/), §4.5 |
 
 Found it useful? Leave a ⭐ [on the repo](https://github.com/ahmadessawii06/logarithmic-merging-cpp), or [report a bug or an idea](https://github.com/ahmadessawii06/logarithmic-merging-cpp/issues).
-
-**Small boxes. Big savings.** 📦
