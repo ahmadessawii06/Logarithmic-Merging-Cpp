@@ -2,7 +2,7 @@
 
 # 📚 Logarithmic Merging in C++
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ahmadessawii06/logarithmic-merging-cpp/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ahmadessawii06/logarithmic-merging-cpp/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/ahmadessawii06/Logarithmic-Merging-Cpp/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ahmadessawii06/Logarithmic-Merging-Cpp/actions/workflows/ci.yml)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-101B45?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![CMake](https://img.shields.io/badge/CMake-3.14%2B-24388F?style=for-the-badge&logo=cmake&logoColor=white)
 ![Information Retrieval](https://img.shields.io/badge/Information-Retrieval-C46A0A?style=for-the-badge)
@@ -68,8 +68,8 @@ New documents collect in memory. When `n` postings are in, they land on disk as 
 ### 1️⃣ Clone and build
 
 ```bash
-git clone https://github.com/ahmadessawii06/logarithmic-merging-cpp.git
-cd logarithmic-merging-cpp
+git clone https://github.com/ahmadessawii06/Logarithmic-Merging-Cpp.git
+cd Logarithmic-Merging-Cpp
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
 ```
@@ -121,7 +121,7 @@ The scripts generate the 23 MB collection if it is missing, and overwrite the fi
 ## 📁 Project Structure
 
 ```text
-logarithmic-merging-cpp/
+Logarithmic-Merging-Cpp/
 ├── include/ir/     # Public headers
 ├── src/            # Library, logarithmic.cpp is the core
 ├── tools/          # build_dynamic, lookup, verify, gen_corpus
@@ -142,4 +142,4 @@ logarithmic-merging-cpp/
 | 🎓&nbsp;**Starter&nbsp;code** | Index format, k-way merge, baseline, tools and tests: [`assignment/`](assignment) |
 | 📘&nbsp;**Reference** | Manning et al., [*Introduction to Information Retrieval*](https://nlp.stanford.edu/IR-book/), §4.5 |
 
-Found it useful? Leave a ⭐ [on the repo](https://github.com/ahmadessawii06/logarithmic-merging-cpp), or [report a bug or an idea](https://github.com/ahmadessawii06/logarithmic-merging-cpp/issues).
+Found it useful? Leave a ⭐ [on the repo](https://github.com/ahmadessawii06/Logarithmic-Merging-Cpp), or [report a bug or an idea](https://github.com/ahmadessawii06/Logarithmic-Merging-Cpp/issues).
