@@ -1,173 +1,147 @@
-# Logarithmic Merging in C++
+![Logarithmic Merging: write less, search anytime. Up to 9.1× fewer postings written.](docs/images/hero-banner.jpg)
 
-[![CI](https://github.com/ahmadessawii06/logarithmic-merging-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmadessawii06/logarithmic-merging-cpp/actions/workflows/ci.yml)
-![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
-![CMake](https://img.shields.io/badge/CMake-3.14%2B-064F8C?logo=cmake)
+# 📚 Logarithmic Merging in C++
 
-An on-disk inverted index that stays searchable while documents keep arriving. It implements **logarithmic merging** (*Introduction to Information Retrieval*, §4.5, Fig. 4.7) and measures it against the simpler auxiliary + main index policy.
+[![CI](https://img.shields.io/github/actions/workflow/status/ahmadessawii06/logarithmic-merging-cpp/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/ahmadessawii06/logarithmic-merging-cpp/actions/workflows/ci.yml)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-101B45?style=for-the-badge&logo=cplusplus&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-3.14%2B-24388F?style=for-the-badge&logo=cmake&logoColor=white)
+![Information Retrieval](https://img.shields.io/badge/Information-Retrieval-C46A0A?style=for-the-badge)
 
-On 50,000 documents (5.68 M postings), logarithmic merging writes **2.5× to 9.1× fewer postings** than the baseline. The price is that a query may have to read up to 6 on-disk indexes instead of 1.
+> **Write less. Search anytime.** 🔎
 
-![Cumulative write cost of both policies at n = 100,000](docs/figures/cumulative-write-cost.png)
+A search index on disk that keeps growing while you search it. Instead of rewriting everything each time new documents arrive, it only merges boxes of the same size.
 
-## How it works
+| 📄&nbsp;Documents | 🗂️&nbsp;Postings | ✍️&nbsp;Fewer&nbsp;writes | ⚡&nbsp;Faster&nbsp;build | ✅&nbsp;Tests |
+| :---: | :---: | :---: | :---: | :---: |
+| **50,000** | **5.68M** | **up to 9.1×** | **up to 1.6×** | **12** |
 
-New documents go into an in-memory index `Z0` that holds at most `n` postings. When it fills up, it is flushed to disk. The two policies differ in what happens next:
+*A posting is one (word, document) pair.*
 
-| Policy | On flush | Write cost | Indexes read per query |
-|---|---|---|---|
-| Auxiliary + main | Rewrite the whole main index | O(T² / n) | `Z0` + 1 |
-| **Logarithmic merging** | Merge only with indexes of the same size | O(T log(T / n)) | `Z0` + at most ⌊log₂(flushes)⌋ + 1 |
+---
 
-Logarithmic merging keeps generations `I0, I1, I2, …`, where `Ii` holds up to 2ⁱ·n postings. A flush behaves like **adding 1 to a binary counter**: the new batch is the carry, and it merges upward until it finds an empty level.
+## ✨ Key Features
 
-| Flush | Binary | Indexes on disk | Merges in this flush |
-|---:|:---:|---|---:|
-| 1 | `0001` | I0 | 0 |
-| 2 | `0010` | I1 | 1 |
-| 3 | `0011` | I1, I0 | 0 |
-| 4 | `0100` | I2 | 2 |
-| 7 | `0111` | I2, I1, I0 | 0 |
-| 8 | `1000` | I3 | 3 |
+- 📦 **Smart merging**: only boxes of the same size are merged.
+- 🔎 **Always searchable**: results are complete at any moment, even right after a write.
+- 🧹 **Self-cleaning**: old files are deleted as soon as they are merged.
+- ✅ **Checked results**: every final index is compared with a simple reference index.
+- 📊 **Measured, not guessed**: compared with the simpler approach at four memory sizes.
 
-- **Lookup** unions the postings from `Z0` and every existing generation, so results are complete at any moment, including right after a flush.
-- **Finalize** combines all generations with a single k-way merge instead of pairwise merges, so the oldest postings are not rewritten repeatedly.
-- **Cleanup** deletes merged inputs immediately, and the destructor removes any generation that is left.
+## ⚙️ How It Works
 
-The implementation is about 100 lines: [`src/logarithmic.cpp`](src/logarithmic.cpp).
+New documents collect in memory. When `n` postings are in, they land on disk as one box. Two boxes of the same size become one box twice as big, exactly like **adding 1 to a binary number**.
 
-## Quick start
+| ✍️&nbsp;Write | Binary | 📦&nbsp;Boxes on disk |
+| :---: | :---: | :--- |
+| 1 | `0001` | `n` |
+| 2 | `0010` | `2n` |
+| 3 | `0011` | `2n` + `n` |
+| 4 | `0100` | `4n` |
+| 7 | `0111` | `4n` + `2n` + `n` |
+| 8 | `1000` | `8n` |
 
-You need CMake 3.14+ and a C++17 compiler.
+🧠 The core is about 100 lines: [`src/logarithmic.cpp`](src/logarithmic.cpp)
+
+## 🏆 Results
+
+![Postings written by both approaches. Logarithmic merging writes 9.1×, 5.4×, 3.5× and 2.5× fewer as memory grows from 50,000 to 400,000 postings.](docs/images/results-banner.jpg)
+
+| Memory (n) | ⏱️&nbsp;Auxiliary + main | ⏱️&nbsp;Logarithmic | 📦&nbsp;Most boxes on disk |
+| :---: | :---: | :---: | :---: |
+| 50,000 | 27.6 s | **17.2 s** | 6 |
+| 100,000 | 16.1 s | **12.2 s** | 5 |
+| 200,000 | 10.2 s | **8.4 s** | 4 |
+| 400,000 | 6.6 s | **5.9 s** | 3 |
+
+*Full build time, including the final merge. Intel Core i7-13620H, 16 GB RAM, Windows, g++ 14.2.*
+
+> ⚖️ **The price:** a search may read up to 6 boxes on disk instead of 1. Search speed itself was not measured.
+
+📖 [Full Report](docs/report.pdf) · 📈 [Raw Results](results/) · 🖼️ [Detailed Charts](docs/figures/)
+
+---
+
+## 🚀 Getting Started
+
+**Requirements:** CMake 3.14+ · a C++17 compiler
+
+### 1️⃣ Clone and build
 
 ```bash
+git clone https://github.com/ahmadessawii06/logarithmic-merging-cpp.git
+cd logarithmic-merging-cpp
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
-ctest --test-dir build -L tiny --output-on-failure
 ```
 
-On Windows with MinGW, add `-G "MinGW Makefiles"` to the first command. With Visual Studio, build with `--config Release`, test with `-C Release`, and find the programs in `build\Release\`.
+> 🪟 **Windows:** with MinGW, add `-G "MinGW Makefiles"` to the first `cmake` command. With Visual Studio, build with `--config Release` and find the programs in `build\Release\`.
 
-Build an index, check it, and query it:
+### 2️⃣ Build an index and search it
 
 ```bash
 ./build/build_dynamic log data/tiny.txt work 20 work/index
-./build/verify data/tiny.txt work/index
 ./build/lookup work/index brutus caesar
 ```
 
 ```text
-OK: 71 terms match the reference index
 71 terms in dictionary
 brutus (df=4): 1 2 8 12
 caesar (df=4): 1 2 11 12
 ```
 
-## Results
+🎉 `brutus` is in documents 1, 2, 8 and 12.
 
-Collection: 50,000 synthetic documents with Zipf-distributed terms, 5,678,185 postings. Costs count postings written before the final merge, so they do not depend on the machine.
+### 3️⃣ Run the tests
 
-| n | Aux + main | Logarithmic | Reduction | Max. indexes on disk (log) | Time, aux | Time, log |
-|---:|---:|---:|---:|---:|---:|---:|
-| 50,000 | 327.3 M | 36.0 M | **9.1×** | 6 | 27.6 s | 17.2 s |
-| 100,000 | 165.0 M | 30.4 M | **5.4×** | 5 | 16.1 s | 12.2 s |
-| 200,000 | 86.6 M | 24.8 M | **3.5×** | 4 | 10.2 s | 8.4 s |
-| 400,000 | 47.2 M | 19.2 M | **2.5×** | 3 | 6.6 s | 5.9 s |
+```bash
+ctest --test-dir build -L tiny --output-on-failure         # instant
+ctest --test-dir build --parallel 4 --output-on-failure    # adds the 50,000 documents
+```
 
-<sub>Times include the final merge. Intel Core i7-13620H, 16 GB RAM, Windows, g++ 14.2, Release build.</sub>
+With Visual Studio, add `-C Release`.
 
-![Total postings written by policy and auxiliary index size](docs/figures/total-write-cost.png)
+![Terminal showing 12 passed, 0 failed](docs/screenshots/07-tests-50k.png)
 
-- **The smaller the memory budget, the bigger the gain.** Halving `n` roughly doubles the baseline's cost, but adds only about one more level of merging to the logarithmic index.
-- **Run time improves less than write cost** (1.1× to 1.6×), because tokenizing and in-memory indexing cost the same under both policies.
-- **Queries pay for it.** The number of on-disk indexes follows the 1-bits of the flush counter, as shown below. Query latency itself was not measured.
-
-![Number of on-disk indexes over time for logarithmic merging](docs/figures/disk-indexes.png)
-
-The raw data is in [`results/`](results), and the full write-up is in [`docs/report.pdf`](docs/report.pdf).
-
-### Reproduce the experiments
+<details>
+<summary><b>🧪 Reproduce the experiments</b></summary>
 
 ```bash
 scripts/run_experiments.sh           # Linux, macOS, Git Bash
-python scripts/plot_results.py       # redraws the figures (needs matplotlib)
+python scripts/plot_results.py       # redraws the charts (needs matplotlib)
 ```
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\run_experiments.ps1
 ```
 
-The scripts generate the 23 MB collection if it is missing and check every final index against a naive reference index. They overwrite the files in `results/`.
-
-> [!NOTE]
-> The generator uses a fixed seed, but C++ standard libraries implement random distributions differently. The numbers above come from GCC's libstdc++. MSVC produces a slightly different collection (5,682,182 postings), so its counts differ by a fraction of a percent.
-
-## Tests
-
-```bash
-ctest --test-dir build --parallel 4 --output-on-failure    # both collections, about a minute
-```
-
-The 12 tests run on a 12-document collection and on the full 50,000-document one. They check that:
-
-- lookups are correct while documents are being added: every term after every document on the small collection, sampled on the large one;
-- the set of generations matches the flush count in binary;
-- the final index is identical to the reference index;
-- logarithmic merging never writes more than the baseline.
-
-## Project structure
-
-```text
-include/ir/     Public headers: index format, k-way merge, dynamic index classes
-src/            Library; logarithmic.cpp is the core of this project
-tools/          build_dynamic, lookup, verify, gen_corpus
-tests/          Test suite
-scripts/        Experiment runners and plotting
-results/        Measured data: summary, per-flush traces, logs
-docs/           Report, figures, screenshots
-assignment/     Original course brief and starter code, unmodified
-```
-
-An index is a pair of files: `.dict` (text: term, document frequency, offset, length) and `.post` (docID gaps in variable-byte encoding).
-
-## Screenshots
-
-**All 12 tests passing on the 50,000-document collection**
-
-![Terminal showing 12 passed, 0 failed](docs/screenshots/07-tests-50k.png)
-
-**Experiment run, with every index verified**
-
-![Terminal showing the experiment results table](docs/screenshots/08-experiments.png)
-
-<details>
-<summary>More: environment, build, and tests before and after the implementation</summary>
-
-**Environment**
-
-![CPU, memory and compiler version](docs/screenshots/01-environment.png)
-
-**Configure and build**
-
-![CMake configure output](docs/screenshots/02-cmake-configure.png)
-![Build output](docs/screenshots/03-build.png)
-
-**Before the implementation: 8 passed, 4 failed**
-
-![Test run before the implementation](docs/screenshots/04-tests-before-implementation.png)
-
-**After: 12 passed on the small collection**
-
-![Test run after the implementation](docs/screenshots/05-tests-tiny.png)
-
-**Generating the large collection**
-
-![gen_corpus output](docs/screenshots/06-generate-corpus.png)
+The scripts generate the 23 MB collection if it is missing, and overwrite the files in `results/`. The numbers above come from GCC. MSVC generates a slightly different collection, so its counts differ by a fraction of a percent.
 
 </details>
 
-## Credits
+## 📁 Project Structure
 
-This started as an Information Retrieval course assignment. The original brief and starter code are in [`assignment/`](assignment). The starter code provided the index format, k-way merge, baseline index, command-line tools and tests. My work is the `LogarithmicIndex` class in `src/logarithmic.cpp`, along with the experiments and their analysis, the plots, the parallel test setup and CI.
+```text
+logarithmic-merging-cpp/
+├── include/ir/     # Public headers
+├── src/            # Library, logarithmic.cpp is the core
+├── tools/          # build_dynamic, lookup, verify, gen_corpus
+├── tests/          # Test suite
+├── scripts/        # Experiments and charts
+├── results/        # Measured data and logs
+├── docs/           # Report, images and screenshots
+└── assignment/     # Original brief and starter code
+```
 
-Reference: C. D. Manning, P. Raghavan, H. Schütze, [*Introduction to Information Retrieval*](https://nlp.stanford.edu/IR-book/), Cambridge University Press, 2008, §4.5 and §5.3.1.
+---
+
+## 👥 Credits
+
+| | |
+| --- | --- |
+| 🧠 **My work** | The `LogarithmicIndex` class, the experiments and analysis, the charts, the parallel test setup and CI |
+| 🎓 **Starter code** | Index format, k-way merge, baseline index, command-line tools and tests, from an Information Retrieval course: [`assignment/`](assignment) |
+| 📘 **Reference** | Manning, Raghavan and Schütze, [*Introduction to Information Retrieval*](https://nlp.stanford.edu/IR-book/), §4.5 and §5.3.1 |
+
+Found it useful? Leave a ⭐ [on the repo](https://github.com/ahmadessawii06/logarithmic-merging-cpp), or [report a bug or an idea](https://github.com/ahmadessawii06/logarithmic-merging-cpp/issues).
+
+**Small boxes. Big savings.** 📦
